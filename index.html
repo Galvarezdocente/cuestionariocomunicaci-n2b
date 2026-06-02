@@ -1,0 +1,589 @@
+html_cuestionario = """<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Autoinstructivo - IPLACEX</title>
+    <style>
+        :root {
+            --iplacex-blue: #003366; /* Azul institucional */
+            --iplacex-orange: #FF6600; /* Naranja institucional */
+            --iplacex-light-blue: #F0F4F8; /* Fondo suave bloques */
+            --text-dark: #2A2A2A;
+            --text-light: #FFFFFF;
+            --correct-green: #2E7D32;
+            --incorrect-red: #C62828;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #F8FAFC;
+            color: var(--text-dark);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--iplacex-blue);
+            color: var(--text-light);
+            padding: 30px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 5px solid var(--iplacex-orange);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        .guide-box {
+            background-color: #FFF;
+            border-left: 5px solid var(--iplacex-orange);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .guide-box h2 {
+            color: var(--iplacex-blue);
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .guide-box ul {
+            margin-left: 20px;
+            font-size: 14px;
+        }
+
+        .exercise-card {
+            background-color: #FFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            transition: transform 0.2s ease;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--iplacex-light-blue);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .exercise-title {
+            color: var(--iplacex-blue);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .text-box {
+            background-color: var(--iplacex-light-blue);
+            border-left: 4px solid var(--iplacex-blue);
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 15px;
+            margin-bottom: 18px;
+            font-style: italic;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: #1E293B;
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: #FFF;
+            transition: all 0.2s ease;
+            font-size: 14.5px;
+        }
+
+        .option-item:hover {
+            background-color: #F1F5F9;
+            border-color: var(--iplacex-blue);
+        }
+
+        .option-item input {
+            margin-right: 12px;
+            accent-color: var(--iplacex-blue);
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        /* Estados de validación */
+        .option-item.selected {
+            border-color: var(--iplacex-blue);
+            background-color: rgba(0, 51, 102, 0.05);
+        }
+
+        .option-item.correct-answer {
+            border-color: var(--correct-green) !important;
+            background-color: rgba(46, 125, 50, 0.1) !important;
+            color: var(--correct-green);
+            font-weight: 600;
+        }
+
+        .option-item.incorrect-answer {
+            border-color: var(--incorrect-red) !important;
+            background-color: rgba(198, 40, 40, 0.1) !important;
+            color: var(--incorrect-red);
+        }
+
+        .feedback-area {
+            margin-top: 15px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback-area.correct {
+            display: block;
+            background-color: #E8F5E9;
+            color: var(--correct-green);
+            border: 1px solid var(--correct-green);
+        }
+
+        .feedback-area.incorrect {
+            display: block;
+            background-color: #FFEBEE;
+            color: var(--incorrect-red);
+            border: 1px solid var(--incorrect-red);
+        }
+
+        /* Dashboard de resultados */
+        .dashboard {
+            background: #FFF;
+            border: 2px solid var(--iplacex-blue);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 35px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        }
+
+        .dashboard h2 {
+            color: var(--iplacex-blue);
+            margin-bottom: 15px;
+        }
+
+        .score-box {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--iplacex-orange);
+            margin-bottom: 15px;
+        }
+
+        .btn-action {
+            background-color: var(--iplacex-orange);
+            color: var(--text-light);
+            border: none;
+            padding: 14px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            background-color: #E05A00;
+            transform: translateY(-2px);
+        }
+
+        .btn-action:active {
+            transform: translateY(0);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 12px;
+            color: #64748B;
+            border-top: 1px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <header>
+            <h1>Plataforma Autoinstructiva de Evaluación</h1>
+            <p>Formación General • Comunicación y Redacción • IPLACEX</p>
+        </header>
+
+        <div class="guide-box">
+            <h2>Instrucciones para el Estudiante:</h2>
+            <ul>
+                <li>Lee atentamente los textos, fragmentos o diálogos presentados en cada ejercicio.</li>
+                <li>Selecciona la opción que consideres correcta haciendo clic sobre ella.</li>
+                <li>El sistema te entregará retroalimentación inmediata, pintando la opción de color verde si es correcta, o rojo si es incorrecta junto con marcar la alternativa idónea.</li>
+                <li>Al final del cuestionario podrás revisar tu puntaje consolidado. ¡Éxito en tu práctica!</li>
+            </ul>
+        </div>
+
+        <div id="quiz-container">
+            <!-- Ejercicio 1 -->
+            <div class="exercise-card" id="ex-1">
+                <div class="exercise-header">
+                    <span class="exercise-title">Ejercicio 1</span>
+                </div>
+                <div class="text-box">
+                    "Las reuniones virtuales se han convertido en una herramienta fundamental para muchas organizaciones. Gracias a ellas, los equipos pueden coordinarse sin importar la distancia geográfica. Sin embargo, algunos estudios indican que el exceso de videollamadas puede generar fatiga mental y disminuir la concentración de los trabajadores. Por esta razón, diversas empresas han comenzado a implementar reuniones más breves y pausas entre actividades."
+                </div>
+                <div class="question-text">¿Cuál es la idea principal del texto?</div>
+                <div class="options-list">
+                    <label class="option-item" onclick="checkAnswer(1, 'a', 'c')">
+                        <input type="radio" name="q1" value="a"> a) Las reuniones virtuales permiten trabajar a distancia.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(1, 'b', 'c')">
+                        <input type="radio" name="q1" value="b"> b) Las videollamadas generan fatiga mental.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(1, 'c', 'c')">
+                        <input type="radio" name="q1" value="c"> c) Las organizaciones buscan equilibrar los beneficios y efectos negativos de las reuniones virtuales.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(1, 'd', 'c')">
+                        <input type="radio" name="q1" value="d"> d) Las pausas laborales mejoran la productividad.
+                    </label>
+                </div>
+                <div class="feedback-area" id="fb-1"></div>
+            </div>
+
+            <!-- Ejercicio 2 -->
+            <div class="exercise-card" id="ex-2">
+                <div class="exercise-header">
+                    <span class="exercise-title">Ejercicio 2</span>
+                </div>
+                <div class="text-box">
+                    Durante una capacitación, el expositor señala:<br>
+                    <strong>"Recuerden que el informe debe entregarse mañana a primera hora para evitar inconvenientes con el cliente."</strong><br>
+                    Al terminar la jornada, varios trabajadores permanecen en la oficina terminando sus tareas.
+                </div>
+                <div class="question-text">¿Cuál es el efecto perlocutivo del mensaje?</div>
+                <div class="options-list">
+                    <label class="option-item" onclick="checkAnswer(2, 'a', 'c')">
+                        <input type="radio" name="q2" value="a"> a) Recordar una norma de la empresa.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(2, 'b', 'c')">
+                        <input type="radio" name="q2" value="b"> b) Informar una fecha de entrega.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(2, 'c', 'c')">
+                        <input type="radio" name="q2" value="c"> c) Lograr que los trabajadores aceleren el trabajo pendiente.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(2, 'd', 'c')">
+                        <input type="radio" name="q2" value="d"> d) Explicar la importancia de los informes.
+                    </label>
+                </div>
+                <div class="feedback-area" id="fb-2"></div>
+            </div>
+
+            <!-- Ejercicio 3 -->
+            <div class="exercise-card" id="ex-3">
+                <div class="exercise-header">
+                    <span class="exercise-title">Ejercicio 3</span>
+                </div>
+                <div class="text-box">
+                    "Según una encuesta nacional, el 78% de los jóvenes utiliza aplicaciones móviles para organizar sus actividades académicas. No obstante, menos del 30% afirma haber recibido orientación formal sobre planificación y gestión del tiempo."
+                </div>
+                <div class="question-text">¿Qué inferencia es más razonable?</div>
+                <div class="options-list">
+                    <label class="option-item" onclick="checkAnswer(3, 'a', 'b')">
+                        <input type="radio" name="q3" value="a"> a) Los jóvenes no saben utilizar aplicaciones digitales.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(3, 'b', 'b')">
+                        <input type="radio" name="q3" value="b"> b) Las instituciones educativas podrían fortalecer la enseñanza de estrategias de organización personal.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(3, 'c', 'b')">
+                        <input type="radio" name="q3" value="c"> c) Las aplicaciones móviles son poco efectivas para estudiar.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(3, 'd', 'b')">
+                        <input type="radio" name="q3" value="d"> d) Los estudiantes utilizan exclusivamente herramientas digitales.
+                    </label>
+                </div>
+                <div class="feedback-area" id="fb-3"></div>
+            </div>
+
+            <!-- Ejercicio 4 -->
+            <div class="exercise-card" id="ex-4">
+                <div class="exercise-header">
+                    <span class="exercise-title">Ejercicio 4</span>
+                </div>
+                <div class="text-box">
+                    "La contaminación acústica se ha transformado en un problema creciente en las grandes ciudades. En este artículo se analizarán sus principales causas, consecuencias y posibles medidas de mitigación."
+                </div>
+                <div class="question-text">¿Qué función cumple este fragmento dentro de la estructura textual?</div>
+                <div class="options-list">
+                    <label class="option-item" onclick="checkAnswer(4, 'a', 'b')">
+                        <input type="radio" name="q4" value="a"> a) Presentar una conclusión.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(4, 'b', 'b')">
+                        <input type="radio" name="q4" value="b"> b) Introducir el tema y anticipar el contenido.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(4, 'c', 'b')">
+                        <input type="radio" name="q4" value="c"> c) Desarrollar argumentos específicos.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(4, 'd', 'b')">
+                        <input type="radio" name="q4" value="d"> d) Evaluar información previa.
+                    </label>
+                </div>
+                <div class="feedback-area" id="fb-4"></div>
+            </div>
+
+            <!-- Ejercicio 5 -->
+            <div class="exercise-card" id="ex-5">
+                <div class="exercise-header">
+                    <span class="exercise-title">Ejercicio 5</span>
+                </div>
+                <div class="text-box">
+                    Lee el siguiente diálogo:<br>
+                    —¿Podrías revisar mi presentación antes de la reunión?<br>
+                    —<strong>Claro, la revisaré esta tarde y te enviaré comentarios.</strong>
+                </div>
+                <div class="question-text">¿Qué tipo de acto de habla predomina en la respuesta?</div>
+                <div class="options-list">
+                    <label class="option-item" onclick="checkAnswer(5, 'a', 'd')">
+                        <input type="radio" name="q5" value="a"> a) Expresivo.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(5, 'b', 'd')">
+                        <input type="radio" name="q5" value="b"> b) Directivo.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(5, 'c', 'd')">
+                        <input type="radio" name="q5" value="c"> c) Asertivo.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(5, 'd', 'd')">
+                        <input type="radio" name="q5" value="d"> d) Compromisorio.
+                    </label>
+                </div>
+                <div class="feedback-area" id="fb-5"></div>
+            </div>
+
+            <!-- Ejercicio 6 -->
+            <div class="exercise-card" id="ex-6">
+                <div class="exercise-header">
+                    <span class="exercise-title">Ejercicio 6</span>
+                </div>
+                <div class="text-box">
+                    "La actividad física regular contribuye al bienestar físico y emocional de las personas. Diversas investigaciones han demostrado que reduce el riesgo de enfermedades cardiovasculares, mejora la calidad del sueño y favorece la salud mental. Por ello, organismos internacionales recomiendan incorporar hábitos activos en la vida cotidiana."
+                </div>
+                <div class="question-text">¿Cuál de las siguientes corresponde a una idea secundaria?</div>
+                <div class="options-list">
+                    <label class="option-item" onclick="checkAnswer(6, 'a', 'c')">
+                        <input type="radio" name="q6" value="a"> a) La actividad física favorece el bienestar integral.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(6, 'b', 'c')">
+                        <input type="radio" name="q6" value="b"> b) Organismos internacionales promueven hábitos activos.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(6, 'c', 'c')">
+                        <input type="radio" name="q6" value="c"> c) La actividad física reduce el riesgo de enfermedades cardiovasculares.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(6, 'd', 'c')">
+                        <input type="radio" name="q6" value="d"> d) El ejercicio aporta beneficios para la salud.
+                    </label>
+                </div>
+                <div class="feedback-area" id="fb-6"></div>
+            </div>
+
+            <!-- Ejercicio 7 -->
+            <div class="exercise-card" id="ex-7">
+                <div class="exercise-header">
+                    <span class="exercise-title">Ejercicio 7</span>
+                </div>
+                <div class="text-box">
+                    "Después de implementar un sistema digital para gestionar solicitudes internas, una empresa redujo considerablemente los tiempos de respuesta y mejoró la satisfacción de sus trabajadores."
+                </div>
+                <div class="question-text">¿Qué puede inferirse del texto?</div>
+                <div class="options-list">
+                    <label class="option-item" onclick="checkAnswer(7, 'a', 'b')">
+                        <input type="radio" name="q7" value="a"> a) El sistema anterior era completamente ineficiente.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(7, 'b', 'b')">
+                        <input type="radio" name="q7" value="b"> b) La digitalización contribuyó a optimizar procesos internos.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(7, 'c', 'b')">
+                        <input type="radio" name="q7" value="c"> c) Todos los trabajadores dominan herramientas tecnológicas.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(7, 'd', 'b')">
+                        <input type="radio" name="q7" value="d"> d) La empresa eliminó la atención presencial.
+                    </label>
+                </div>
+                <div class="feedback-area" id="fb-7"></div>
+            </div>
+
+            <!-- Ejercicio 8 -->
+            <div class="exercise-card" id="ex-8">
+                <div class="exercise-header">
+                    <span class="exercise-title">Ejercicio 8</span>
+                </div>
+                <div class="text-box">
+                    "En síntesis, la formación continua se ha convertido en una necesidad para enfrentar los cambios del mercado laboral. Actualizar conocimientos y desarrollar nuevas competencias permitirá a los profesionales adaptarse a los desafíos futuros."
+                </div>
+                <div class="question-text">¿A qué parte de la estructura textual corresponde principalmente?</div>
+                <div class="options-list">
+                    <label class="option-item" onclick="checkAnswer(8, 'a', 'c')">
+                        <input type="radio" name="q8" value="a"> a) Introducción.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(8, 'b', 'c')">
+                        <input type="radio" name="q8" value="b"> b) Desarrollo.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(8, 'c', 'c')">
+                        <input type="radio" name="q8" value="c"> c) Cierre o conclusión.
+                    </label>
+                    <label class="option-item" onclick="checkAnswer(8, 'd', 'c')">
+                        <input type="radio" name="q8" value="d"> d) Presentación del tema.
+                    </label>
+                </div>
+                <div class="feedback-area" id="fb-8"></div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <h2>Resumen de Rendimiento</h2>
+            <div class="score-box" id="final-score">0 / 8 correctas</div>
+            <p style="margin-bottom: 20px; font-size: 15px; color: #475569;">Responde las preguntas de arriba para calcular tu porcentaje final y nota formativa.</p>
+            <button class="btn-action" onclick="resetQuiz()">Reiniciar Cuestionario</button>
+        </div>
+
+        <footer>
+            &copy; 2026 IPLACEX - Dirección de Formación General. Todos los derechos reservados.
+        </footer>
+    </div>
+
+    <script>
+        // Objeto global para mantener el registro de respuestas del usuario
+        let userAnswers = {};
+        const totalQuestions = 8;
+
+        function checkAnswer(questionNum, selectedLetter, correctLetter) {
+            // Si la pregunta ya fue respondida, no permitir modificar la elección en este intento
+            if (userAnswers[questionNum]) return;
+
+            userAnswers[questionNum] = selectedLetter;
+
+            // Obtener todos los labels (opciones) de este ejercicio en particular
+            const card = document.getElementById(`ex-${questionNum}`);
+            const options = card.querySelectorAll('.option-item');
+            const feedback = document.getElementById(`fb-${questionNum}`);
+
+            options.forEach(option => {
+                const radio = option.querySelector('input');
+                // Agregar clase seleccionada para fines de estilo general
+                if (radio.value === selectedLetter) {
+                    option.classList.add('selected');
+                }
+                
+                // Pintar la respuesta correcta de color verde institucional/verde éxito siempre
+                if (radio.value === correctLetter) {
+                    option.classList.add('correct-answer');
+                }
+                
+                // Si el usuario falló, pintar su selección errónea en color rojo
+                if (radio.value === selectedLetter && selectedLetter !== correctLetter) {
+                    option.classList.add('incorrect-answer');
+                }
+
+                // Deshabilitar los inputs del bloque actual para congelar la interacción
+                radio.disabled = true;
+            });
+
+            // Mostrar el cuadro de retroalimentación dinámico por tarjeta
+            if (selectedLetter === correctLetter) {
+                feedback.innerText = "¡Excelente! Respuesta Correcta.";
+                feedback.className = "feedback-area correct";
+            } else {
+                feedback.innerText = `Incorrecto. La alternativa correcta es la (${correctLetter.toUpperCase()}).`;
+                feedback.className = "feedback-area incorrect";
+            }
+
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            let correctCount = 0;
+            const absoluteAnswers = { 1: 'c', 2: 'c', 3: 'b', 4: 'b', 5: 'd', 6: 'c', 7: 'b', 8: 'c' };
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (userAnswers[i] && userAnswers[i] === absoluteAnswers[i]) {
+                    correctCount++;
+                }
+            }
+
+            document.getElementById('final-score').innerText = `${correctCount} / ${totalQuestions} correctas`;
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            
+            // Limpiar estilos y habilitar controles de nuevo
+            for (let i = 1; i <= totalQuestions; i++) {
+                const card = document.getElementById(`ex-${i}`);
+                const options = card.querySelectorAll('.option-item');
+                const feedback = document.getElementById(`fb-${i}`);
+                
+                feedback.style.display = 'none';
+                feedback.className = "feedback-area";
+                feedback.innerText = "";
+
+                options.forEach(option => {
+                    option.classList.remove('selected', 'correct-answer', 'incorrect-answer');
+                    const radio = option.querySelector('input');
+                    radio.disabled = false;
+                    radio.checked = false;
+                });
+            }
+
+            document.getElementById('final-score').innerText = `0 / ${totalQuestions} correctas`;
+        }
+    </script>
+</body>
+</html>
+"""
+
+with open("cuestionario_autoinstructivo_iplacex.html", "w", encoding="utf-8") as f:
+    f.write(html_cuestionario)
+print("Archivo de cuestionario generado con éxito.")
